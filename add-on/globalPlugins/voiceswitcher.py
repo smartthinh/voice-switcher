@@ -186,6 +186,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					self.data = loadedData
 				else:
 					self.data["slots"] = loadedData
+
+			# Dọn sạch các thông số giọng nói (rate, volume, pitch...) cũ nếu có để đồng nhất theo NVDA
+			cleaned = False
+			for container in [self.data.get("slots", {}), self.data.get("apps", {})]:
+				for item in container.values():
+					for param in ['rate', 'volume', 'pitch', 'variant', 'inflection']:
+						if param in item:
+							del item[param]
+							cleaned = True
+			if cleaned:
+				self.write()
 		except Exception:
 			self.data = {"slots": {}, "apps": {}}
 
@@ -193,24 +204,33 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not configDict or 'name' not in configDict:
 			return False
 		try:
-			synthDriverHandler.setSynth(configDict['name'])
+			targetSynth = configDict['name']
 			synth = synthDriverHandler.getSynth()
-			for param in ['voice', 'variant', 'rate', 'volume', 'pitch']:
-				if param in configDict:
+
+			# Đổi synthesizer nếu khác với synthesizer hiện tại
+			if synth.name != targetSynth:
+				synthDriverHandler.setSynth(targetSynth)
+				config.conf["speech"]["synth"] = targetSynth
+				synth = synthDriverHandler.getSynth()
+
+			# Đổi giọng nói nếu có chỉ định và khác với giọng hiện tại
+			targetVoice = configDict.get('voice')
+			if targetVoice is not None and hasattr(synth, 'voice'):
+				if getattr(synth, 'voice', None) != targetVoice:
 					try:
-						if getattr(synth, param) != configDict[param]:
-							if param == 'voice':
-								synthDriverHandler.changeVoice(synth, configDict['voice'])
-							else:
-								setattr(synth, param, configDict[param])
+						synthDriverHandler.changeVoice(synth, targetVoice)
+						if targetSynth in config.conf["speech"]:
+							config.conf["speech"][targetSynth]["voice"] = targetVoice
 					except Exception:
 						pass
+
+			# Thông số giọng nói (tốc độ, cao độ, âm lượng...) hoàn toàn do NVDA quản lý
 			if announce:
 				try:
 					if synth.name == "silence":
 						ui.message("Silence")
 					else:
-						voiceId = synth.voice
+						voiceId = getattr(synth, 'voice', None)
 						ui.message(synth.availableVoices[voiceId].displayName)
 				except Exception:
 					ui.message(synth.description)
@@ -239,8 +259,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						synth = synthDriverHandler.getSynth()
 						currName = synth.name
 						currVoice = getattr(synth, 'voice', None)
+						savedVoice = savedCfg.get('voice')
 						
-						if currName != savedCfg.get('name') or currVoice != savedCfg.get('voice'):
+						if currName != savedCfg.get('name') or (savedVoice is not None and currVoice != savedVoice):
 							self._applySynthConfig(savedCfg, announce=False)
 			except Exception:
 				pass
@@ -252,13 +273,25 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 
 		synth = synthDriverHandler.getSynth()
-		cfg = {'name': synth.name}
-		for param in ['voice', 'variant', 'rate', 'volume', 'pitch']:
-			try: cfg[param] = getattr(synth, param)
-			except Exception: pass
-			
+		cfg = {
+			'name': synth.name,
+			'voice': getattr(synth, 'voice', None)
+		}
+		try:
+			if synth.name == "silence":
+				cfg['displayName'] = "Silence"
+			else:
+				voiceId = getattr(synth, 'voice', None)
+				cfg['displayName'] = synth.availableVoices[voiceId].displayName
+		except Exception:
+			cfg['displayName'] = synth.description
+
 		self.data["slots"][self.slot] = cfg
 		self.write()
+		try:
+			config.conf.save()
+		except Exception:
+			pass
 		ui.message(f"Slot {self.slot} saved.")
 
 	def _handleDoublePress(self):
@@ -283,16 +316,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ui.message("Window voice removed.")
 		else:
 			synth = synthDriverHandler.getSynth()
-			cfg = {'name': synth.name}
-			for param in ['voice', 'variant', 'rate', 'volume', 'pitch']:
-				try: cfg[param] = getattr(synth, param)
-				except Exception: pass
+			cfg = {
+				'name': synth.name,
+				'voice': getattr(synth, 'voice', None)
+			}
 			
 			try:
 				if synth.name == "silence":
 					cfg['displayName'] = "Silence"
 				else:
-					voiceId = synth.voice
+					voiceId = getattr(synth, 'voice', None)
 					cfg['displayName'] = synth.availableVoices[voiceId].displayName
 			except Exception:
 				cfg['displayName'] = synth.description
@@ -301,6 +334,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				
 			self.data["apps"][windowId] = cfg
 			self.write()
+			try:
+				config.conf.save()
+			except Exception:
+				pass
 			ui.message("Window voice saved.")
 
 	@script(description="Save to slot (single press) or Add/Remove app voice (double press).", category=scriptCategory)
@@ -377,8 +414,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		synth = synthDriverHandler.getSynth()
 		currName = synth.name
 		currVoice = getattr(synth, 'voice', None)
+		slot1Voice = slots[1].get('voice')
 		
-		if slots[1].get('name') == currName and slots[1].get('voice') == currVoice:
+		if slots[1].get('name') == currName and (slot1Voice is None or slot1Voice == currVoice):
 			self.slot = 2
 		else:
 			self.slot = 1

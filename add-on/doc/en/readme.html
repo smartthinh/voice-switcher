@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voice Switcher 26.2</title>
+    <title>Voice Switcher 26.3</title>
     <link rel="stylesheet" href="../sty.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <ul>
         <li><strong>Author</strong>: Smart Thinh</li>
         <li><strong>Compatibility</strong>: NVDA version 2024.1 and beyond</li>
-        <li><strong>Website</strong>: <a href="https://smartthinh.netlify.app/en/home">smartthinh.netlify.app</a></li>
+        <li><strong>Website</strong>: <a href="https://smartthinh.com">smartthinh.com</a></li>
         <li><strong>Facebook</strong>: <a href="https://facebook.com/smartthinh">@smartthinh</a></li>
         <li><strong>Telegram</strong>: <a href="https://t.me/smartthinh">@smartthinh</a></li>
         <li><strong>Telegram Channel</strong>: <a href="https://t.me/accessiblevisionresources">Accessible Vision Resources</a></li>
@@ -23,7 +23,7 @@
     <p>Voice Switcher is an add-on that helps you switch back and forth between multiple voices of different synthesizers.</p>
 
     <h2>Overall Benefits of Using Voice Switcher</h2>
-    <p>Instead of opening the NVDA settings menu, navigating to voice settings, and changing individual parameters (rate, pitch, synthesizer) every time you need to switch languages, Voice Switcher fully automates this process.</p>
+    <p>Instead of opening the NVDA settings menu, navigating to voice settings, and changing synthesizers manually every time you need to switch languages, Voice Switcher fully automates this process.</p>
     <p>The biggest benefit of the add-on is saving time and optimizing the listening experience. It is extremely useful for:</p>
     <ul>
         <li><strong>Multilingual users</strong>: Easily switch from Vietnamese to English, French, Japanese, etc., when reading bilingual documents.</li>
@@ -36,8 +36,8 @@
     <h3>1. Voice Slots</h3>
     <ul>
         <li><strong>Feature Name</strong>: Set/Select Synthesizer for Slot (Default shortcuts: <code>NVDA + Control + Shift + 1</code> to <code>0</code>)</li>
-        <li><strong>Use</strong>: Provides 10 "slots" numbered from 1 to 0 for you to store your current voice configurations. This configuration saves not only the voice name but also the rate, volume, pitch, and variant.</li>
-        <li><strong>Effect</strong>: Wherever you are, simply press the shortcut for the corresponding slot, and NVDA will instantly switch to the voice saved in that slot.</li>
+        <li><strong>Use</strong>: Provides 10 "slots" numbered from 1 to 0 for you to link your voices. The slot stores the synthesizer and voice, while speech parameters (rate, pitch, volume) seamlessly follow NVDA's native configuration.</li>
+        <li><strong>Effect</strong>: Wherever you are, simply press the shortcut for the corresponding slot, and NVDA will instantly switch to the voice saved in that slot with the current NVDA speech parameters.</li>
     </ul>
 
     <h3>2. Smart Saving Shortcut (Save Synth)</h3>
@@ -45,7 +45,7 @@
         <li><strong>Feature Name</strong>: Save to slot / Add or Remove app voice (Default shortcut: <code>NVDA + Control + Shift + S</code>)</li>
         <li><strong>Use &amp; Effect</strong>: This is a smart dual-action shortcut:
             <ul>
-                <li><strong>Single press</strong>: Saves your current voice configuration into the slot you most recently called.</li>
+                <li><strong>Single press</strong>: Assigns your current voice into the slot you most recently called.</li>
                 <li><strong>Double press</strong>: Pins (or unpins) the current voice to the application window you are currently working in.</li>
             </ul>
         </li>
@@ -61,7 +61,7 @@
     <h3>4. Application Specific Voices</h3>
     <ul>
         <li><strong>Feature Name</strong>: Enable application specific voices</li>
-        <li><strong>Use</strong>: Allows you to link a specific voice configuration to a specific application window. (For example: Assigning an English voice for the Chrome browser, and a Vietnamese voice for Microsoft Word).</li>
+        <li><strong>Use</strong>: Allows you to link a specific voice to a specific application window. (For example: Assigning an English voice for the Chrome browser, and a Vietnamese voice for Microsoft Word).</li>
         <li><strong>Effect</strong>: Works completely automatically! Every time you use <code>Alt + Tab</code> to switch to another window, NVDA will automatically recognize it and switch to the exact voice you set for that application without needing to press any extra keys.</li>
     </ul>
 
@@ -86,6 +86,12 @@
     </ul>
 
     <h2>Changelog</h2>
+
+    <h3>Version 26.3</h3>
+    <ul>
+        <li>Unified speech parameters (rate, pitch, volume) with NVDA. Changing speech parameters in NVDA now automatically persists and applies across voice switches without needing to re-save the slot.</li>
+        <li>Slot saving (<code>NVDA + Control + Shift + S</code>) now focuses exclusively on binding the synthesizer and voice to slots or applications.</li>
+    </ul>
 
     <h3>Version 26.2</h3>
     <ul>
